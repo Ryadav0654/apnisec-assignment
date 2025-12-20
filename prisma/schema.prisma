@@ -14,12 +14,14 @@ datasource db {
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  name      String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String
+  name         String?
+  avatar       String   @default("https://api.dicebear.com/7.x/identicon/svg?seed=default")
+  refreshToken String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   issues Issue[]
 }
@@ -41,6 +43,6 @@ model Issue {
 
 enum IssueType {
   CLOUD_SECURITY
-  RETEAM_ASSESSMENT
+  REDTEAM_ASSESSMENT
   VAPT
 }

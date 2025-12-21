@@ -23,9 +23,9 @@ export class UserHandler {
     }
   }
 
-  async updateProfile(req: INextRequest) {
-    const body = await req.json();
-    const userId = req.user?.id;
+  async updateProfile(_req: INextRequest) {
+    // const body = await req.json();
+    // const userId = req.user?.id;
     // return await this.userService.updateUserProfile(body, userId);
   }
 }

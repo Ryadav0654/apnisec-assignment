@@ -1,7 +1,6 @@
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { AuthError } from "../errors/authError";
 import { NextRequest } from "next/server";
-import { errorResponse } from "../utils/errorResponse";
 
 export type AccessTokenPayload = {
   userId: string;

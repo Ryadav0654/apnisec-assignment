@@ -4,7 +4,6 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import apiClient from "@/lib/apiClient";
 import toast from "react-hot-toast";
-import { AxiosError } from "axios";
 
 interface User {
   name: string;

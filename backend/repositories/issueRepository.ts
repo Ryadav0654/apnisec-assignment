@@ -1,4 +1,4 @@
-import type { PrismaClient, Issue } from "@/generated/prisma/client";
+import type { PrismaClient, Issue, IssueType } from "@/generated/prisma/client";
 
 export class IssueRepository {
   constructor(private prisma: PrismaClient) {}
@@ -7,10 +7,14 @@ export class IssueRepository {
     return this.prisma.issue.create({ data });
   }
 
-  async findByUserId(userId: string) {
+  async findByUserId(userId: string, type?: IssueType) {
     return this.prisma.issue.findMany({
       where: {
-        userId: userId,
+        userId,
+        ...(type && { type }),
+      },
+      orderBy: {
+        createdAt: "desc",
       },
     });
   }

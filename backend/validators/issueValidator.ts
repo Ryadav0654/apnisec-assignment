@@ -12,10 +12,6 @@ export class IssueValidator {
       throw new ValidationError("Title is required");
     }
 
-    // if (data.title.length > 8 && data.title.length > 40) {
-    //   throw new ValidationError("Title required length is 8 to 40");
-    // }
-
     if (!data.description) {
       throw new ValidationError("Description is required");
     }

@@ -15,6 +15,7 @@ export class UserRepository {
       select: {
         email: true,
         name: true,
+        avatar: true,
       },
     });
   }
@@ -23,6 +24,24 @@ export class UserRepository {
     return this.prisma.user.findUnique({
       where: {
         email: email,
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        avatar: true,
+      },
+    });
+  }
+  async findByEmailLogin(email: string) {
+    return this.prisma.user.findUnique({
+      where: {
+        email: email,
+      },
+      select: {
+        id: true,
+        email: true,
+        password: true,
       },
     });
   }

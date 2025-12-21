@@ -18,7 +18,9 @@ export class AuthHandler {
           success: true,
           data: message,
         },
-        { status: 201 }
+        {
+          status: 201,
+        }
       );
     } catch (error) {
       return errorResponse(error);
@@ -34,17 +36,26 @@ export class AuthHandler {
       const response = NextResponse.json(
         {
           success: true,
-          data: token,
+          data: "User login Successfully!",
         },
-        { status: 200 }
+        {
+          status: 200,
+        }
       );
 
+      response.cookies.set("token", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/",
+        maxAge: 60 * 60 * 24,
+      });
       response.cookies.set("refreshToken", refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
+        sameSite: "strict",
         path: "/api/auth/refresh",
-        maxAge: 60 * 60 * 24 * 7, // 7 days
+        maxAge: 60 * 60 * 24 * 7,
       });
       return response;
     } catch (error) {
@@ -59,7 +70,10 @@ export class AuthHandler {
         { success: true, data: message },
         { status: 200 }
       );
-
+      response.cookies.delete({
+        name: "token",
+        path: "/",
+      });
       response.cookies.delete({
         name: "refreshToken",
         path: "/api/auth/refresh",

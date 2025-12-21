@@ -2,9 +2,13 @@ import bcrypt from "bcryptjs";
 import { UserRepository } from "../repositories/userRepository";
 import { generateRefreshToken, generateToken } from "../utils/generateToken";
 import { AuthError } from "../errors/authError";
+import { EmailService } from "./emailService";
 
 export class AuthService {
-  constructor(private userRepo: UserRepository) {}
+  constructor(
+    private userRepo: UserRepository,
+    private emailService: EmailService
+  ) {}
 
   async register({
     email,
@@ -15,9 +19,9 @@ export class AuthService {
     password: string;
     name: string | null;
   }) {
-    const user = await this.userRepo.findByEmail(email);
+    const existingUser = await this.userRepo.findByEmail(email);
 
-    if (user) {
+    if (existingUser) {
       throw new AuthError("User already exists", 409);
     }
 
@@ -27,7 +31,7 @@ export class AuthService {
       throw new AuthError("error in hashing password!");
     }
 
-    const newUser = await this.userRepo.create({
+    const user = await this.userRepo.create({
       email: email,
       password: hashedPassword,
       name: name,
@@ -35,15 +39,20 @@ export class AuthService {
       refreshToken: null,
     });
 
-    if (!newUser) {
+    if (!user) {
       throw new AuthError("User not created");
     }
+
+    await this.emailService.sendWelcomeEmail(
+      user.email,
+      user.name ?? undefined
+    );
 
     return "User registered successfully!";
   }
 
   async login({ email, password }: { email: string; password: string }) {
-    const user = await this.userRepo.findByEmail(email);
+    const user = await this.userRepo.findByEmailLogin(email);
 
     if (!user) {
       throw new AuthError("wrong credentials!", 401);
@@ -56,11 +65,13 @@ export class AuthService {
     }
 
     const refreshToken = generateRefreshToken(user.id);
-    const token = generateToken(user.id);
+    const token = generateToken(user.id, user.email);
+
+    const hashRefreshToken = await bcrypt.hash(refreshToken, 10);
 
     const updatedUser = await this.userRepo.updateRefreshToken(
       user.id,
-      refreshToken
+      hashRefreshToken
     );
 
     if (!updatedUser) {

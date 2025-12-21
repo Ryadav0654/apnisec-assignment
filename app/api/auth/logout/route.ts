@@ -3,16 +3,20 @@ import { UserRepository } from "@/backend/repositories/userRepository";
 import { AuthService } from "@/backend/services/authService";
 import { AuthHandler } from "@/backend/handlers/authHandler";
 import prisma from "@/lib/prisma";
-import { INextRequest } from "@/types/type";
+import { EmailService } from "@/backend/services/emailService";
+import { verifyAccessToken } from "@/backend/middlewares/verifyToken";
+import { errorResponse } from "@/backend/utils/errorResponse";
 
 const userRepo = new UserRepository(prisma);
-const authService = new AuthService(userRepo);
+const emailService = new EmailService();
+const authService = new AuthService(userRepo, emailService);
 const authHandler = new AuthHandler(authService);
 
-export async function POST(req: INextRequest) {
-  const userId = "5ac1ab9a-e7cd-43b0-8b35-111e55fb7bf5";
-  if (!userId) {
-    throw new Error("Unauthorized!");
+export async function POST(req: NextRequest) {
+  try {
+    const { userId } = verifyAccessToken(req);
+    return await authHandler.logout(userId);
+  } catch (error) {
+    return errorResponse(error);
   }
-  return await authHandler.logout(userId);
 }

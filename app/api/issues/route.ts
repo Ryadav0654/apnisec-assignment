@@ -4,24 +4,29 @@ import prisma from "@/lib/prisma";
 import { IssueHandler } from "@/backend/handlers/issueHandler";
 import { IssueRepository } from "@/backend/repositories/issueRepository";
 import { IssueService } from "@/backend/services/issueService";
-import { INextRequest } from "@/types/type";
+import { EmailService } from "@/backend/services/emailService";
+import { errorResponse } from "@/backend/utils/errorResponse";
+import { verifyAccessToken } from "@/backend/middlewares/verifyToken";
 
 const issueRepo = new IssueRepository(prisma);
-const issueService = new IssueService(issueRepo);
+const emailService = new EmailService();
+const issueService = new IssueService(issueRepo, emailService);
 const issueHandler = new IssueHandler(issueService);
 
-export async function GET(req: INextRequest) {
-  const userId = req.user?.id;
-  if (!userId) {
-    throw new Error("Unauthorized!");
+export async function GET(req: NextRequest) {
+  try {
+    const { userId } = verifyAccessToken(req);
+    return issueHandler.listIssue(req, userId);
+  } catch (error) {
+    return errorResponse(error);
   }
-  return issueHandler.listIssue(userId);
 }
 
-export async function POST(req: INextRequest) {
-  const userId = req.user?.id;
-  if (!userId) {
-    throw new Error("Unauthorized!");
+export async function POST(req: NextRequest) {
+  try {
+    const { userId, email } = verifyAccessToken(req);
+    return issueHandler.create(req, userId, email);
+  } catch (error) {
+    return errorResponse(error);
   }
-  return issueHandler.create(req, userId);
 }

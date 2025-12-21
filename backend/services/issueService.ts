@@ -1,31 +1,39 @@
-import { getPriority } from "os";
 import type { IssueRepository } from "../repositories/issueRepository";
-import type { Issue } from "@/generated/prisma/client";
-// enum TYPE {
-//   CLOUD_SECURITY = "Cloud Security",
-//   REDTEAM_ASSESSMENT = "Redteam Assessment",
-//   VAPT = "VAPT",
-// }
+import type { Issue, IssueType } from "@/generated/prisma/client";
+import { EmailService } from "./emailService";
+import { mapIssueType } from "../utils/issueTypeMapped";
 
-// interface IIssue {
-//   title: string;
-//   description: string;
-//   userId: string;
-//   type: TYPE;
-//   priority?: string;
-//   status?: string;
-// }
 export class IssueService {
-  constructor(private issueRepo: IssueRepository) {}
+  constructor(
+    private issueRepo: IssueRepository,
+    private emailService: EmailService
+  ) {}
 
-  async createIssue(data: Omit<Issue, "id" | "createdAt" | "updatedAt">) {
-    return this.issueRepo.create(data);
+  async createIssue(
+    data: Omit<Issue, "id" | "createdAt" | "updatedAt">,
+    userEmail: string
+  ) {
+    const issue = await this.issueRepo.create(data);
+    await this.emailService.sendIssueCreatedEmail(userEmail, {
+      type: issue.type,
+      title: issue.title,
+      description: issue.description,
+    });
+
+    return issue;
   }
 
-  async getsUserIssue(userId: string) {
-    return this.issueRepo.findByUserId(userId);
+  async getsUserIssue(userId: string, query: { type?: string }) {
+    const issueType: IssueType | undefined = mapIssueType(query.type);
+    return this.issueRepo.findByUserId(userId, issueType);
+  }
+  async getIssue(issueId: string) {
+    return this.issueRepo.findById(issueId);
   }
 
+  async deleteIssue(issueId: string) {
+    return this.issueRepo.delete(issueId);
+  }
   async updateIssue(
     body: { priority: string; status: string },
     issueId: string

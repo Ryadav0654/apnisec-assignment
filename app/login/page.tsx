@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -17,12 +17,29 @@ import { Lock, Mail, Loader2, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import { AxiosError } from "axios";
+import { useRouter } from "next/navigation";
+import Loading from "@/components/Loading";
 
 export default function LoginPage() {
+  const { isAuthenticated, loading } = useAuth();
+  const router = useRouter();
+
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!loading) {
+      if (isAuthenticated) {
+        router.push("/dashboard");
+      }
+    }
+  }, [isAuthenticated, loading, router]);
+
+  if (loading) {
+    return <Loading />;
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

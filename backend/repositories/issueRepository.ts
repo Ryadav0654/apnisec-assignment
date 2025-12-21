@@ -35,13 +35,12 @@ export class IssueRepository {
     });
   }
 
-  async update(priority: string, status: string, issueId: string) {
+  async update(status: string, issueId: string) {
     return this.prisma.issue.update({
       where: {
         id: issueId,
       },
       data: {
-        priority: priority,
         status: status,
       },
     });

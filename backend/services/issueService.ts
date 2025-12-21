@@ -34,10 +34,7 @@ export class IssueService {
   async deleteIssue(issueId: string) {
     return this.issueRepo.delete(issueId);
   }
-  async updateIssue(
-    body: { priority: string; status: string },
-    issueId: string
-  ) {
-    return this.issueRepo.update(body.priority, body.status, issueId);
+  async updateIssue(body: { status: string }, issueId: string) {
+    return this.issueRepo.update(body.status, issueId);
   }
 }

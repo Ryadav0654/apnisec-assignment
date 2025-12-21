@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -19,14 +19,26 @@ import toast from "react-hot-toast";
 import apiClient from "@/lib/apiClient";
 import { AxiosError } from "axios";
 import { useRouter } from "next/navigation";
+import Loading from "@/components/Loading";
 
 export default function RegisterPage() {
+  const { loading, isAuthenticated } = useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  useEffect(() => {
+    if (!loading) {
+      if (isAuthenticated) {
+        router.push("/dashboard");
+      }
+    }
+  }, [isAuthenticated, loading, router]);
 
+  if (loading) {
+    return <Loading />;
+  }
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 

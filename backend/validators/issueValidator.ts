@@ -24,7 +24,7 @@ export class IssueValidator {
   static validateUpdate(data: { status?: string; priority?: string }) {
     if (
       data.status &&
-      !["OPEN", "IN_PROGRESS", "CLOSED"].includes(data.status)
+      !["OPEN", "IN_PROGRESS", "RESOLVED"].includes(data.status)
     ) {
       throw new ValidationError("Invalid status value");
     }

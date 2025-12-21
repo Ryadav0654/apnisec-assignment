@@ -7,12 +7,26 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { User, Mail, Shield } from "lucide-react";
 import Image from "next/image";
+import { useEffect } from "react";
+import Loading from "@/components/Loading";
 
 export default function ProfilePage() {
-  const { user, loading } = useAuth();
-
-  if (loading && !user) return null;
+  const { isAuthenticated, loading, user } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!loading) {
+      if (!isAuthenticated) {
+        router.push("/login");
+      }
+    }
+  }, [isAuthenticated, loading, router]);
+
+  if (loading) {
+    return <Loading />;
+  }
+
+  if (!isAuthenticated) return null;
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -26,8 +40,8 @@ export default function ProfilePage() {
             <div className="mx-auto w-24 h-24 rounded-full bg-zinc-900 border-4 border-cyber-green flex items-center justify-center mb-4">
               <Image
                 src={
-                  user?.avatar ??
-                  "https://api.dicebear.com/7.x/identicon/svg?seed=default"
+                  user?.avatar ||
+                  "https://api.dicebear.com/7.x/identicon/png?seed=default"
                 }
                 width={100}
                 height={100}

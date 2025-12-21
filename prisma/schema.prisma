@@ -18,7 +18,7 @@ model User {
   email        String   @unique
   password     String
   name         String?
-  avatar       String   @default("https://api.dicebear.com/7.x/identicon/svg?seed=default")
+  avatar       String   @default("https://api.dicebear.com/7.x/identicon/png?seed=default")
   refreshToken String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

@@ -35,7 +35,7 @@ export class AuthService {
       email: email,
       password: hashedPassword,
       name: name,
-      avatar: `https://api.dicebear.com/7.x/identicon/svg?seed=${email}`,
+      avatar: `https://api.dicebear.com/7.x/identicon/png?seed=${email}`,
       refreshToken: null,
     });
 

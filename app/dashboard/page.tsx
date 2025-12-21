@@ -16,22 +16,25 @@ import { Plus, Search, Trash2, Filter } from "lucide-react";
 import apiClient from "@/lib/apiClient";
 import { AxiosError } from "axios";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import { getGreeting } from "@/utils/getGreeting";
+import Loading from "@/components/Loading";
 
 interface Issue {
   id: string;
   title: string;
   description: string;
-  type: "Cloud Security" | "Reteam Assessment" | "VAPT";
+  type: "Cloud Security" | "Redteam Assessment" | "VAPT";
   priority: "High" | "Medium" | "Low";
-  status: "Open" | "In Progress" | "Resolved";
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
   createdAt: string;
 }
 
 export default function DashboardPage() {
-  const { loading } = useAuth();
+  const { loading, user, isAuthenticated } = useAuth();
+  const router = useRouter();
 
   const [issues, setIssues] = useState<Issue[]>([]);
-
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [filterType, setFilterType] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -43,12 +46,23 @@ export default function DashboardPage() {
   const [newPriority, setNewPriority] = useState<Issue["priority"]>("Medium");
 
   useEffect(() => {
-    if (!loading) {
+    if (!loading && !isAuthenticated) {
+      router.push("/login");
+    }
+  }, [isAuthenticated, loading, router]);
+
+  useEffect(() => {
+    if (!loading && isAuthenticated) {
       fetchIssue();
     }
-  }, [filterType, searchQuery, loading]);
+  }, [filterType, searchQuery, loading, isAuthenticated]);
 
-  if (loading) return null;
+  if (loading) {
+    return <Loading />;
+  }
+
+  if (!isAuthenticated) return null;
+
   const handleCreateIssue = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -117,7 +131,7 @@ export default function DashboardPage() {
   const handleStatusUpdate = async (id: string, newStatus: Issue["status"]) => {
     try {
       const { data } = await apiClient.put(`/api/issues/${id}`, {
-        status: newStatus,
+        status: newStatus.toUpperCase().replace(" ", "_"),
       });
 
       setIssues((prev) =>
@@ -135,11 +149,13 @@ export default function DashboardPage() {
       ? issues
       : issues.filter((issue) => issue.type === filterType);
 
+  const greeting = getGreeting();
+
   return (
     <div className="space-y-8">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 px-2">
         <div>
-          <h1 className="text-3xl font-bold text-white">Security Dashboard</h1>
+          <h1 className="text-2xl font-bold text-white">Security Dashboard</h1>
           <p className="text-zinc-400">Overview of your security posture</p>
         </div>
         <Button
@@ -148,6 +164,22 @@ export default function DashboardPage() {
         >
           <Plus className="mr-2 h-4 w-4" /> New Issue
         </Button>
+      </div>
+
+      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-brand-dark/60 backdrop-blur-xl px-6 py-4 shadow-lg shadow-black/30">
+        <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-blue/20 blur-3xl" />
+
+        <div className="relative flex flex-col gap-1">
+          <h1 className="text-2xl font-semibold text-white">
+            {greeting.text}
+            {user?.email ? `, ${user.email.split("@")[0]}` : ""}{" "}
+            <span className="ml-1">{greeting.emoji}</span>
+          </h1>
+
+          <p className="text-base text-zinc-400">
+            Here’s an overview of your current security posture.
+          </p>
+        </div>
       </div>
 
       {isCreateOpen && (
@@ -185,7 +217,9 @@ export default function DashboardPage() {
                     }
                   >
                     <option value="Cloud Security">Cloud Security</option>
-                    <option value="Reteam Assessment">Reteam Assessment</option>
+                    <option value="Redteam Assessment">
+                      Redteam Assessment
+                    </option>
                     <option value="VAPT">VAPT</option>
                   </select>
                 </div>
@@ -273,7 +307,7 @@ export default function DashboardPage() {
             <div className="text-2xl font-bold text-red-400">
               {
                 issues.filter(
-                  (i) => i.priority === "High" && i.status !== "Resolved"
+                  (i) => i.priority === "High" && i.status !== "RESOLVED"
                 ).length
               }
             </div>
@@ -287,7 +321,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-brand-green">
-              {issues.filter((i) => i.status === "Resolved").length}
+              {issues.filter((i) => i.status === "RESOLVED").length}
             </div>
           </CardContent>
         </Card>
@@ -306,11 +340,11 @@ export default function DashboardPage() {
               <select
                 value={filterType}
                 onChange={(e) => setFilterType(e.target.value)}
-                className="bg-brand-dark/50 border border-white/10 rounded px-2 text-sm text-white"
+                className="bg-brand-dark/50 border border-white/10 rounded px-2 text-sm text-white py-2"
               >
                 <option>All</option>
                 <option>Cloud Security</option>
-                <option>Reteam Assessment</option>
+                <option>Redteam Assessment</option>
                 <option>VAPT</option>
               </select>
             </div>
@@ -404,13 +438,13 @@ export default function DashboardPage() {
                             )
                           }
                         >
-                          <option value="Open" className="bg-brand-dark">
+                          <option value="OPEN" className="bg-brand-dark">
                             Open
                           </option>
-                          <option value="In Progress" className="bg-brand-dark">
+                          <option value="IN_PROGRESS" className="bg-brand-dark">
                             In Progress
                           </option>
-                          <option value="Resolved" className="bg-brand-dark">
+                          <option value="RESOLVED" className="bg-brand-dark">
                             Resolved
                           </option>
                         </select>

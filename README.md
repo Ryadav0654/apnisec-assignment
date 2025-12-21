@@ -1,36 +1,219 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 📘 ApniSec Application Documentation
 
-## Getting Started
+Welcome to the documentation for **ApniSec** — a full-stack cybersecurity issue management platform built with modern Next.js, TypeScript, and robust backend architecture.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🚀 Overview
+
+**ApniSec** is an intern assignment project that demonstrates:
+
+- Secure custom authentication (JWT via cookies)
+- OOP-based backend design with handlers, services, and repositories
+- Rate limiting middleware
+- Integration with email service (Resend)
+- Frontend dashboard with issue creation, filtering, and management
+- SEO optimization and responsive UI
+
+---
+
+## 📂 Table of Contents
+
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Authentication](#authentication)
+- [API Endpoints](#api-endpoints)
+- [Database Schema](#database-schema)
+- [Frontend Pages](#frontend-pages)
+- [Setup & Execution](#setup--execution)
+- [Environment Variables](#environment-variables)
+- [Deployment](#deployment)
+- [Troubleshooting](#troubleshooting)
+- [Future Improvements](#future-improvements)
+- [Contact](#contact)
+
+---
+
+## 🧰 Tech Stack
+
+### Frontend
+
+- Next.js 15+ (App Router)
+- React 19
+- TypeScript
+- Tailwind CSS
+- Axios for HTTP requests
+
+### Backend
+
+- Next.js API Routes
+- Object-Oriented Programming (OOP) Backend
+- Custom JWT Auth
+- Rate Limiting
+- Resend Email Service
+
+### Database
+
+- PostgreSQL (Supabase)
+- Prisma ORM
+
+---
+
+## 🏗️ Architecture
+
+The project follows a **clear separation of concerns**:
+
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+backend/
+├── handlers/        # route handlers (controllers)
+├── services/        # business logic
+├── repositories/    # database access
+├── middlewares/     # auth & rate limiting
+├── validators/      # input validation
+├── errors/          # custom error classes
+└── utils/           # helpers
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🔐 Authentication
 
-To learn more about Next.js, take a look at the following resources:
+### Flow
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. User registers via `/api/auth/register`
+2. Backend hashes password and stores user
+3. User logs in via `/api/auth/login`
+4. JWT tokens are set in **HTTP-Only cookies**
+5. `proxy.ts` protects routes like `/dashboard`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+No third-party providers (e.g., Auth0) are used — **fully custom JWT auth**.
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 🧰 API Endpoints
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 🧑‍💻 Authentication
+
+| Method | Endpoint             | Description       |
+| ------ | -------------------- | ----------------- |
+| POST   | `/api/auth/register` | User registration |
+| POST   | `/api/auth/login`    | User login        |
+| POST   | `/api/auth/logout`   | User logout       |
+| GET    | `/api/auth/me`       | Get current user  |
+
+### 🐞 Issue Management
+
+| Method | Endpoint          | Description                 |
+| ------ | ----------------- | --------------------------- |
+| GET    | `/api/issues`     | List issues                 |
+| POST   | `/api/issues`     | Create issue                |
+| GET    | `/api/issues/:id` | Get single issue            |
+| PUT    | `/api/issues/:id` | Update issue (status, data) |
+| DELETE | `/api/issues/:id` | Delete an issue             |
+
+---
+
+## 🗄️ Database Schema
+
+Here’s the **Prisma schema** for the core models:
+
+```prisma
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String
+  name         String?
+  avatar       String
+  refreshToken String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Issue {
+  id          String   @id @default(uuid())
+  userId      String
+  type        String
+  title       String
+  description String
+  priority    String?
+  status      String   @default("Open")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+}
+```
+
+_(Modify fields as needed for your implementation)_
+
+---
+
+## 📄 Frontend Pages
+
+| Route        | Description                     |
+| ------------ | ------------------------------- |
+| `/`          | Landing page with navigation    |
+| `/login`     | User login                      |
+| `/register`  | User registration               |
+| `/dashboard` | Protected dashboard with issues |
+| `/profile`   | User profile                    |
+
+---
+
+## ⚙️ Setup & Execution
+
+### Clone the repository
+
+```bash
+git clone <YOUR_REPO_URL>
+cd apnisec-assignment
+```
+
+### Install dependencies
+
+```bash
+npm i -g pnpm
+pnpm install
+```
+
+### Prisma setup
+
+```bash
+pnpx prisma generate
+pnpx prisma migrate dev
+```
+
+### Start development server
+
+```bash
+pnpm run dev
+```
+
+---
+
+## 🔑 Environment Variables
+
+Create a `.env.local` file:
+
+```
+DATABASE_URL=
+
+JWTSECRET=
+JWTREFRESHSECRET=
+REFRESH_JWT_EXPIRES_IN=
+JWT_EXPIRES_IN=
+RESEND_API_KEY=
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+---
+
+## 📬 Contact
+
+**Ravindra Yadav**
+
+- `yadavra2005@gmail.com"`
+
+Feel free to reach out for questions, clarifications, or feedback.

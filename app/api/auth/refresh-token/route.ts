@@ -1,13 +1,15 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { UserRepository } from "@/backend/repositories/userRepository";
+import { AuthService } from "@/backend/services/authService";
+import { AuthHandler } from "@/backend/handlers/authHandler";
+import prisma from "@/lib/prisma";
+import { EmailService } from "@/backend/services/emailService";
+
+const userRepo = new UserRepository(prisma);
+const emailService = new EmailService();
+const authService = new AuthService(userRepo, emailService);
+const authHandler = new AuthHandler(authService);
 
 export async function POST(req: NextRequest) {
-  // TODO: Implement full refresh token logic:
-  // 1. Read refresh token from cookies or request
-  // 2. Verify refresh token (JWT verify) and match with DB
-  // 3. Generate and return new access token
-
-  return NextResponse.json(
-    { success: false, error: "Refresh token endpoint not yet implemented" },
-    { status: 501 }
-  );
+  return authHandler.refreshToken(req);
 }

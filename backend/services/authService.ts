@@ -3,6 +3,7 @@ import { UserRepository } from "../repositories/userRepository";
 import { generateRefreshToken, generateToken } from "../utils/generateToken";
 import { AuthError } from "../errors/authError";
 import { EmailService } from "./emailService";
+import { verifyRefreshToken } from "../middlewares/verifyToken";
 
 export class AuthService {
   constructor(
@@ -89,5 +90,22 @@ export class AuthService {
     }
 
     return "User logout successfully!";
+  }
+
+  async refreshToken(refreshToken: string | undefined) {
+    if (!refreshToken) {
+      throw new AuthError("Unauthorized user");
+    }
+    const { userId } = verifyRefreshToken(refreshToken);
+
+    const user = await this.userRepo.getRefreshToken(userId);
+    if (!user || !user.refreshToken) {
+      throw new AuthError("Unauthorized user");
+    }
+    const isMatch = await bcrypt.compare(refreshToken, user.refreshToken);
+    if (!isMatch) {
+      throw new AuthError("Unauthorized user");
+    }
+    return generateToken(userId, user.email);
   }
 }

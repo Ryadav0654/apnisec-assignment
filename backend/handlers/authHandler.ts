@@ -54,7 +54,7 @@ export class AuthHandler {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "strict",
-        path: "/api/auth/refresh",
+        path: "/",
         maxAge: 60 * 60 * 24 * 7,
       });
       return response;
@@ -76,7 +76,30 @@ export class AuthHandler {
       });
       response.cookies.delete({
         name: "refreshToken",
-        path: "/api/auth/refresh",
+        path: "/",
+      });
+
+      return response;
+    } catch (error) {
+      return errorResponse(error);
+    }
+  }
+
+  async refreshToken(req: NextRequest) {
+    try {
+      const refreshToken = req.cookies.get("refreshToken")?.value;
+      const accessToken = await this.authService.refreshToken(refreshToken);
+      const response = NextResponse.json(
+        { success: true, message: "Token generated" },
+        { status: 200 }
+      );
+
+      response.cookies.set("token", accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24,
       });
 
       return response;

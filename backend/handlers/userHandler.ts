@@ -1,7 +1,7 @@
-import { INextRequest } from "@/types/type";
+import { verifyAccessToken } from "../middlewares/verifyToken";
 import { UserService } from "../services/userService";
 import { errorResponse } from "../utils/errorResponse";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export class UserHandler {
   constructor(private userService: UserService) {}
@@ -23,9 +23,20 @@ export class UserHandler {
     }
   }
 
-  async updateProfile(_req: INextRequest) {
-    // const body = await req.json();
-    // const userId = req.user?.id;
-    // return await this.userService.updateUserProfile(body, userId);
+  async updateProfile(req: NextRequest) {
+    try {
+      const body = await req.json();
+      const { userId } = verifyAccessToken(req);
+      const user = await this.userService.updateUserProfile(body, userId);
+      return NextResponse.json(
+        {
+          success: true,
+          data: user,
+        },
+        { status: 200 }
+      );
+    } catch (error) {
+      return errorResponse(error);
+    }
   }
 }

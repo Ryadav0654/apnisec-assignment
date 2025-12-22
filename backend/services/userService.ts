@@ -1,3 +1,4 @@
+import { NextRequest } from "next/server";
 import { UserRepository } from "../repositories/userRepository";
 import type { User } from "@/generated/prisma/client";
 
@@ -14,5 +15,9 @@ export class UserService {
 
   async updateRefreshToken(userId: string, refreshToken: string) {
     return this.userRepo.updateRefreshToken(userId, refreshToken);
+  }
+
+  async updateUserProfile(avatar: string, userId: string) {
+    return this.userRepo.updateProfile(avatar, userId);
   }
 }

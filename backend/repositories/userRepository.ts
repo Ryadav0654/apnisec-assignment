@@ -69,4 +69,15 @@ export class UserRepository {
       },
     });
   }
+
+  async updateProfile(avatar: string, userId: string) {
+    return this.prisma.user.update({
+      where: {
+        id: userId,
+      },
+      data: {
+        avatar: avatar,
+      },
+    });
+  }
 }
